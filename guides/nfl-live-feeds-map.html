@@ -345,7 +345,7 @@ td.new{border-left:3px solid var(--hot)}
 <section id="v-machines" hidden>
   <div class="intro">
     <div><h2>The machines: the same Pi, a second listener on the same stream</h2><p>The NFL feeds run beside the NBA ones on the Raspberry Pi, each league with its own listener, jobs, database, feed server and system user. Jetstream is a broadcast, so the two listeners each open a connection and get the same posts; a crash or restart on one side can't touch the other. Both can ask the mini PC's model.</p></div>
-    <div><p>The one piece still to set up is the <b>public hostname</b>. Bluesky finds a feed server by <code>did:web:&lt;hostname&gt;</code>, with no path or port allowed, so the NFL server can't share <code>nba-feeds</code>. The plan: a second Tailscale node on the Pi named <code>nfl-links</code> (its own device on your tailnet, no extra cost), with Funnel to port 3001.</p></div>
+    <div><p>The one piece still to set up is the <b>public hostname</b>. Bluesky finds a feed server by <code>did:web:&lt;hostname&gt;</code>, with no path or port allowed, so the NFL server can't share <code>nba-feeds</code>. The plan: a second Tailscale node on the Pi named <code>nfl-feeds</code> (its own device on your tailnet, no extra cost), with Funnel to port 3001.</p></div>
   </div>
   <div class="card"><figure class="scroll">
     <svg class="dia" viewBox="0 0 1100 660" role="img" aria-label="The Raspberry Pi sits in the middle and runs the NFL services beside the NBA ones. On the left, Jetstream, Bluesky's public API, ESPN and GitHub feed it, and a mini PC on Tailscale answers the checker with labels. On the right, your devices reach it over Tailscale with SSH, and Bluesky's app servers ask it for the feed through Tailscale Funnel.">
@@ -380,7 +380,7 @@ td.new{border-left:3px solid var(--hot)}
       <rect class="inner" x="350" y="400" width="340" height="50" rx="6"/>
       <text x="364" y="422">nfl-feed-checker · optional</text><text class="s" x="364" y="440">the same mini PC model as the NBA feeds</text>
       <rect class="inner p" x="350" y="460" width="340" height="50" rx="6"/>
-      <text class="pl" x="364" y="482">Tailscale Funnel · nfl-links (planned)</text><text class="s" x="364" y="500">its own hostname; nba-feeds stays as is</text>
+      <text class="pl" x="364" y="482">Tailscale Funnel · nfl-feeds (planned)</text><text class="s" x="364" y="500">its own hostname; nba-feeds stays as is</text>
       <rect class="inner p" x="350" y="520" width="340" height="44" rx="6"/>
       <text class="pl" x="364" y="547">howardDB ingest · reads SQLite read-only</text>
       <!-- the mini PC -->
@@ -419,7 +419,7 @@ td.new{border-left:3px solid var(--hot)}
     <div class="layer"><h3>Side by side, nothing shared</h3><p><code>/opt/nfl-live-feeds</code>, <code>/etc/nfl-live-feeds</code>, <code>/var/lib/nfl-live-feeds</code>, user <code>nflfeed</code>, units <code>nfl-feed-*</code>, port 3001. The NBA paths, user and port 3000 are untouched.</p></div>
     <div class="layer"><h3>One stream, two listeners</h3><p>Each listener keeps its own cursor and asks Jetstream for posts only. Later, a shared service could hold one connection and hand posts to each league: the listener already takes its stream from <code>JETSTREAM_URL</code>, so that's a settings change.</p></div>
     <div class="layer"><h3>Staggered jobs</h3><p>The games job runs half an hour after the NBA one, and the tier job on Tuesdays instead of Sundays, so the two leagues never hit ESPN or Bluesky's API at the same moment.</p></div>
-    <div class="layer p"><h3>Its own public name</h3><p>Planned: a second Tailscale node on the Pi named <code>nfl-links</code>. The publish script writes only the 32 NFL feed names and stops if a record already points at another server, so it can't touch an NBA feed.</p></div>
+    <div class="layer p"><h3>Its own public name</h3><p>Planned: a second Tailscale node on the Pi named <code>nfl-feeds</code>. The publish script writes only the 32 NFL feed names and stops if a record already points at another server, so it can't touch an NBA feed.</p></div>
   </div>
 </section>
 
@@ -471,8 +471,8 @@ const steps=[
   ['<code>detroit-lions</code>, <code>gb-packers</code>, <code>sf-49ers</code>, <code>dc-commanders</code>: full names where they fit in 15 characters.','Titles are the plain team name; "Not affiliated with the NFL".','The publish script stops if a record already points at another server, so it can\'t overwrite an NBA feed.'],
   'Tested: no name matches an NBA feed. Review before publishing: names are permanent.'],
  ['5','Hostname','next','A public address of its own for the NFL feed server.',
-  ['Bluesky allows only a bare hostname in <code>did:web</code>, so the NFL server can\'t share <code>nba-feeds</code>.','Plan: a second Tailscale node on the Pi named <code>nfl-links</code>, funneling to port 3001.'],
-  'https://nfl-links.&lt;tailnet&gt;.ts.net/.well-known/did.json answers from outside.'],
+  ['Bluesky allows only a bare hostname in <code>did:web</code>, so the NFL server can\'t share <code>nba-feeds</code>.','Plan: a second Tailscale node on the Pi named <code>nfl-feeds</code>, funneling to port 3001.'],
+  'https://nfl-feeds.&lt;tailnet&gt;.ts.net/.well-known/did.json answers from outside.'],
  ['6','Pi setup','planned','Runs on its own beside the NBA services.',
   ['Clone to <code>/opt/nfl-live-feeds</code>, settings in <code>/etc</code>, database in <code>/var/lib</code>.','Start the listener a few days before publishing, so the tier job has posts to learn from.'],
   'The listener saves posts and survives a restart; the NBA services are unaffected.'],

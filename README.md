@@ -21,7 +21,7 @@ howardDB. This file records what is different and why.
 ```
                 ┌──► NBA listener ──► NBA SQLite ◄── NBA feed server ◄── nba-feeds hostname
 Jetstream ──────┤
-(one stream)    └──► NFL listener ──► NFL SQLite ◄── NFL feed server ◄── nfl-links hostname
+(one stream)    └──► NFL listener ──► NFL SQLite ◄── NFL feed server ◄── nfl-feeds hostname
                                          │
                                          └──(howardDB ingest, read-only)──► bronze_bluesky
 ```
@@ -180,7 +180,7 @@ tools/      build_rules.py (NFL), publish_feeds.py, rescore.py, label_report.py,
             near_misses.py, pii_scan.sh
 tests/      the NBA tests, rewritten with football posts
 guides/     nfl-live-feeds-map.html: the visual map, in Lions colours
-deploy/     nfl-feed-* systemd units for the Pi, and tailscaled-nfl.service (nfl-links)
+deploy/     nfl-feed-* systemd units for the Pi, and tailscaled-nfl.service (nfl-feeds)
 ```
 
 The model server's unit and setup stay in the NBA repo: both leagues' checkers ask the
@@ -234,7 +234,7 @@ one machine name per Tailscale node, on ports 443, 8443 or 10000 only. So the NB
 `nba-feeds.<tailnet>.ts.net` can't also serve the NFL feeds without putting a router in
 front of the NBA server. Options:
 
-1. **A second Tailscale node on the Pi** (chosen, 2026-12-20, named `nfl-links`): a second
+1. **A second Tailscale node on the Pi** (chosen, 2026-12-20, named `nfl-feeds`): a second
    `tailscaled` in userspace mode with its own state folder, joining the tailnet as its own
    device and funneling to port 3001. No change to the NBA setup, and no cost: the free
    plan includes Funnel and many more devices than this uses.
@@ -244,20 +244,20 @@ front of the NBA server. Options:
 3. A custom domain with a tunnel (for example Cloudflare's). Needs a domain; NBA decided
    against one (2026-12-19).
 
-Setting up `nfl-links` (not yet tried; `deploy/tailscaled-nfl.service` is the second node):
+Setting up `nfl-feeds` (not yet tried; `deploy/tailscaled-nfl.service` is the second node):
 
 ```sh
 sudo install -m 644 /opt/nfl-live-feeds/deploy/tailscaled-nfl.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now tailscaled-nfl.service
 NFL_TS="tailscale --socket=/run/tailscale-nfl/tailscaled.sock"
-sudo $NFL_TS up --hostname=nfl-links      # prints a sign-in link: sign in as for the Pi
+sudo $NFL_TS up --hostname=nfl-feeds      # prints a sign-in link: sign in as for the Pi
 sudo $NFL_TS funnel --bg 3001             # may print a link to allow Funnel for this device
 sudo $NFL_TS funnel status
 ```
 
-In the Tailscale admin page it shows as a second machine, `nfl-links`. Check from outside
-(the phone, Tailscale off): `https://nfl-links.<tailnet>.ts.net/.well-known/did.json`, once
+In the Tailscale admin page it shows as a second machine, `nfl-feeds`. Check from outside
+(the phone, Tailscale off): `https://nfl-feeds.<tailnet>.ts.net/.well-known/did.json`, once
 the feed server runs. The Pi's own `tailscale` commands keep working on `nba-feeds` as before.
 
 ### First-time setup on the Pi
@@ -281,10 +281,10 @@ work as in the NBA README with `nfl` in place of `nba`.
 
 ### Going live
 
-1. **Hostname**: set up `nfl-links` (above), so
-   `https://nfl-links.<tailnet>.ts.net/.well-known/did.json` answers from outside.
+1. **Hostname**: set up `nfl-feeds` (above), so
+   `https://nfl-feeds.<tailnet>.ts.net/.well-known/did.json` answers from outside.
 2. **Feed server**: `sudoedit /etc/nfl-live-feeds/feed.env` with `FEED_HOSTNAME` (the NFL
-   hostname, `nfl-links.<tailnet>.ts.net`), `FEED_PUBLISHER_DID` (the same account as the NBA feeds), `FEED_PORT=3001`;
+   hostname, `nfl-feeds.<tailnet>.ts.net`), `FEED_PUBLISHER_DID` (the same account as the NBA feeds), `FEED_PORT=3001`;
    `chgrp nflfeed`, `chmod 640`; `sudo systemctl enable --now nfl-feed-server.service`.
 3. **Publish from the desktop**, with an app password in `.env` as for the NBA feeds:
 
@@ -303,7 +303,7 @@ work as in the NBA README with `nfl` in place of `nba`.
 
 ## Open items
 
-- **The public hostname**: `nfl-links` chosen; set it up (above).
+- **The public hostname**: `nfl-feeds` chosen; set it up (above).
 - **Feed names**: review before publishing (`feed/server.py`).
 - **The Lions by hand**: the NBA feeds' Pistons words are the owner's; the Lions are
   generated like every team. Add `DET` to `HAND_TEAMS` in `tools/build_rules.py` and
