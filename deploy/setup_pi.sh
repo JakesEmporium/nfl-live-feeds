@@ -18,7 +18,7 @@ REPO=https://github.com/JakesEmporium/nfl-live-feeds.git
 BRANCH=$(git -C "$(dirname "$0")" rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)
 CODE=/opt/nfl-live-feeds
 
-OWNER=${1:-$USER}
+OWNER=${1:-$(id -un)}
 if [ "$OWNER" = root ]; then
   echo "Name your normal login: bash $0 your-username (it will own $CODE)." >&2
   exit 1
