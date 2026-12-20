@@ -22,8 +22,12 @@ howardDB. This file records what is different and why.
 and whether they live in this repo at all, will follow the decision on the planned single
 **feeds** repo: one engine with every league's settings. Until then:
 
-- Nothing is running: the NFL services on the Pi are stopped and removed. Tonight's sample
-  database is kept on the Pi (`/var/lib/nfl-live-feeds/`) to help set the NFL rules later.
+- The listener keeps running on the Pi (owner's call, 2026-12-20), with its games and
+  tier timers, building up a database of NFL posts (`/var/lib/nfl-live-feeds/`) for the
+  feeds repo to start from. It runs `main`'s build, so posts are saved by `main`'s rules;
+  `tools/rescore.py` can rescore them under whatever rules come next. Nothing is published
+  and the feed server isn't running. Watch the SD card's space: the NBA database grows
+  about 1 GB a month.
 - Two builds exist, both unmerged into anything live and kept as reference:
   - `main` (this branch): the first build, merged from the project thread. Lions 2 points,
     very rare first names 3, practice squads included, kickoff in the `tipoff` column, the

@@ -7,7 +7,7 @@ repo (README, "On hold").
 
 ## Now
 
-- [ ] Stop and remove the NFL services on the Pi; keep the database as a sample.
+- [ ] Let the listener keep collecting; check the Pi's free space now and then (`df -h /var/lib`).
 - [ ] Decide the single feeds repo; then decide which of this repo's two builds (`main`,
       `nfl-framework`) it starts from, or neither.
 
