@@ -241,7 +241,9 @@ The NBA layout with `nfl` in place of `nba`:
 | `nfl-feed-games.timer` | 6am and noon Eastern |
 | `nfl-feed-tiers.timer` | Tuesdays 4:30am Eastern |
 
-First-time setup (from your login on the Pi):
+First-time setup (from your login on the Pi). `deploy/setup_pi.sh` runs the same steps and
+can be typed from a phone: `git clone -b nfl-framework https://github.com/JakesEmporium/nfl-live-feeds ~/nfl`,
+then `bash ~/nfl/deploy/setup_pi.sh`. By hand:
 
 ```sh
 sudo useradd --system --no-create-home --home-dir /var/lib/nfl-live-feeds --shell /usr/sbin/nologin nflfeed
