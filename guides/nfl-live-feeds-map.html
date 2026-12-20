@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nfl-live-feeds map</title>
+<meta name="claude:search" content="A one-page visual map of Bluesky custom feeds for NFL chatter, one per team, in the same style as the HowardDB portfolio map. A clickable system diagram, a step-by-step walk-through of how a post gets into a team's feed with Detroit Lions example posts you can try as different authors and times, a progress checklist and a timeline. Running parts are solid, built-but-waiting parts amber, planned parts dashed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efecf6,#141020);--card:light-dark(#ffffff,#1e1830);--ink:light-dark(#1a1230,#eeeaf7);--mute:light-dark(#575170,#aaa3c2);--rule:light-dark(#d3cce4,#372e52);--hot:light-dark(#0b8a80,#3fd8c8);--plan:light-dark(#857e9c,#8f88a8);--tint:light-dark(#e3f6f4,#123430);--pur:light-dark(#6a3fc8,#b89cff);--amb:light-dark(#b25e00,#ffb35c);--ambt:light-dark(#fff1df,#3a2610);--deep:#2b1660;--nfl:light-dark(#1f5fbf,#7fb0ff);--nflt:light-dark(#e4eefb,#14243d);--bsky:light-dark(#0a7ad6,#6cc0ff);--no:light-dark(#b3261e,#ff8a80);--not:light-dark(#fdeceb,#3a1614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+code,.mono{font-family:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.9em}code{overflow-wrap:anywhere}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}h3{font-size:17px;margin:0 0 6px;line-height:1.25}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--pur)}
+header{background:var(--deep);color:#f3efff;padding-top:28px}
+.lede{color:#cfc4ee;font-size:17px;margin:12px 0 0;max-width:66ch}
+.traj{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:22px 0 24px}
+.traj div{border-radius:10px;padding:14px 16px;background:#3a2477}
+.traj h3{font-size:14px;font-weight:500;color:#cfc4ee;margin-bottom:8px}
+.traj ul{margin:0;padding-left:18px;font-size:15px;line-height:1.45}.traj li{margin:3px 0}
+.traj .now{border-top:4px solid #3fd8c8}.traj .next{border-top:4px solid #ffb35c}.traj .later{border-top:4px dashed #a99bd0}
+nav{display:flex;gap:4px;overflow-x:auto;align-items:flex-end}
+nav button{flex:none;font:inherit;font-weight:500;color:#cfc4ee;background:none;border:0;padding:12px 16px;min-height:44px;border-radius:6px 6px 0 0;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:hover{color:#fff}nav button[aria-selected=true]:hover{color:var(--ink)}
+button:focus-visible,summary:focus-visible,select:focus-visible,.node:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{padding-block:26px 48px}
+section[hidden]{display:none}
+.intro{color:var(--mute);margin-bottom:18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:0 0 16px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.sw{width:22px;height:13px;border-radius:3px;border:2px solid var(--ink)}.sw.building{border-color:var(--amb);background:var(--ambt)}.sw.planned{border:2px dashed var(--plan)}
+/* nodes */
+.node{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--rule);border-radius:9px;padding:9px 11px;min-height:44px;cursor:pointer;position:relative}
+.node b{display:block;font-weight:500;font-size:15px;line-height:1.25}
+.node small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.node.live{border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.node.building{border-color:var(--amb);background:var(--ambt)}
+.node.planned{border-style:dashed;border-color:var(--plan);background:transparent}
+.node.planned b{color:var(--mute)}
+.node:hover{border-color:var(--pur)}
+.node[aria-current=true]{box-shadow:0 0 0 3px var(--pur)}
+/* system map */
+.sys{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 28px minmax(0,2.3fr) 28px minmax(0,1fr);align-items:stretch}
+.col{display:flex;flex-direction:column;gap:8px}
+.col>h3,.zone>h3{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 2px}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--plan);font-size:22px}
+.zone{background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;border:2px solid var(--nfl)}
+.zone .node{background:var(--bg)}.zone .node.planned{background:transparent}.zone .node.building{background:var(--ambt)}
+.flow{display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.flow .node:not(:last-child):after{content:'→';position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--plan);font-size:13px;z-index:1}
+.flow .node{text-align:center}
+.under{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.zone p{font-size:14px;color:var(--mute);margin:0}
+.machines{margin-top:14px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+@media(max-width:900px){.sys{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);height:24px}}
+@media(max-width:1100px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.flow .node:after{display:none}}
+@media(max-width:560px){.flow,.under{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* drawer */
+aside{display:none;position:fixed;z-index:5;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);padding:20px 22px 32px;overflow:auto;border-left:5px solid var(--pur);box-shadow:-12px 0 32px rgb(20 10 40/.25)}
+.layout.open aside{display:block}
+aside .x{float:right;font:inherit;font-size:22px;line-height:1;background:none;border:0;color:var(--mute);cursor:pointer;min-width:44px;min-height:44px;margin:-10px -12px 0 0}
+aside h2{font-size:24px;margin-bottom:6px}
+.pill{display:inline-block;font-size:12.5px;font-weight:500;border-radius:20px;padding:1px 9px;margin:0 6px 8px 0}
+.pill.live{background:var(--tint);color:var(--hot)}.pill.building{background:var(--ambt);color:var(--amb)}.pill.planned{border:1.5px dashed var(--plan);color:var(--mute)}
+.dl h4{font-size:13px;font-weight:500;color:var(--mute);margin:14px 0 4px}
+.dl ul{margin:0;padding-left:18px}.dl li{margin:4px 0;font-size:15px}
+.dl p{font-size:15px}
+.dl .links button{font:inherit;font-size:14px;background:var(--bg);border:1.5px solid var(--rule);color:var(--ink);border-radius:20px;padding:4px 12px;margin:0 6px 6px 0;min-height:36px;cursor:pointer}
+/* how a post gets in */
+.try{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}
+@media(max-width:900px){.try{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:12px;padding:clamp(16px,2.5vw,24px)}
+.posts{display:grid;gap:8px;margin:10px 0 14px}
+.posts button{font:inherit;font-size:15px;text-align:left;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:9px;padding:9px 12px;min-height:44px;cursor:pointer}
+.posts button small{display:block;color:var(--mute);font-size:12.5px}
+.posts button[aria-pressed=true]{border-color:var(--nfl);background:var(--nflt)}
+.sel{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.sel label{font-size:13px;font-weight:500;color:var(--mute)}
+select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:8px;padding:8px 10px;min-height:44px}
+.bubble{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:16px;margin-bottom:10px}
+.bubble small{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
+mark{background:var(--nflt);color:inherit;border-bottom:2px solid var(--nfl);padding:0 1px;border-radius:2px}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ladder li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:9px;background:var(--bg);border-left:4px solid var(--hot)}
+.ladder li.stop{border-left-color:var(--no);background:var(--not)}
+.ladder li.skip{opacity:.45;border-left:4px dashed var(--plan)}
+.ladder .k{font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;color:var(--mute);padding-top:1px}
+.ladder b{font-weight:500;display:block}
+.ladder span{color:var(--mute);font-size:14.5px}
+.verdict{font-size:22px;font-weight:700;margin:14px 0 2px}
+.verdict.in{color:var(--hot)}.verdict.out{color:var(--no)}
+.pts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.pts i{font-style:normal;font-size:13.5px;border:1.5px solid var(--rule);border-radius:20px;padding:2px 10px}
+.pts i b{font-weight:500;color:var(--nfl)}
+.steps{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:18px}
+details{border:2px solid var(--rule);border-radius:9px;background:var(--card)}
+details[open]{border-color:var(--pur)}
+summary{cursor:pointer;padding:10px 12px;min-height:44px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{font-weight:500}summary small{display:block;color:var(--mute);font-size:13.5px}
+details .dl{padding:0 14px 12px}
+.scale{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:18px;background:var(--card);border-radius:12px;padding:6px 0}
+.scale div{padding:12px 18px}
+.scale div+div{border-left:1px solid var(--rule)}
+.scale b{display:block;font-size:34px;line-height:1;font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;color:var(--nfl);margin-bottom:6px}
+.scale p{font-size:14.5px;color:var(--mute);margin:0}
+@media(max-width:480px){.scale div+div{border-left:0;border-top:1px solid var(--rule)}}
+/* progress */
+.tw{overflow-x:auto;background:var(--card);border-radius:12px;padding:6px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-weight:500;color:var(--mute);font-size:13px}
+tbody th{font-weight:500}
+tbody th button{font:inherit;font-weight:500;color:var(--pur);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}
+.st{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:2px solid var(--plan)}
+.st.done{background:var(--hot);border-color:var(--hot)}.st.now{background:var(--amb);border-color:var(--amb)}.st.next{border-color:var(--amb)}.st.planned{border-style:dashed}
+td small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+.rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-top:18px}
+.rules div{background:var(--card);border-radius:10px;padding:12px 14px;font-size:14.5px;color:var(--mute)}.rules b{color:var(--ink);display:block}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}}
+/* history */
+.tl{position:relative;margin:6px 0 0;padding:0;list-style:none}
+.tl:before{content:"";position:absolute;left:96px;top:8px;bottom:8px;width:2px;background:var(--rule)}
+.tl li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:28px;padding:10px 0;position:relative}
+.tl li:before{content:"";position:absolute;left:90px;top:16px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--nfl)}
+.tl li.nba:before{border-color:var(--plan)}
+.tl time{font-weight:500;color:var(--mute);font-size:14px;text-align:right;padding-top:2px}
+.tl b{display:block}.tl span{color:var(--mute);font-size:15px}
+.ahead{margin-top:22px;background:var(--card);border-radius:12px;padding:16px 20px;border-left:5px dashed var(--plan)}
+.ahead ul{margin:6px 0 0;padding-left:18px}
+footer{color:var(--mute);font-size:14px;padding-block:0 32px}
+@media(prefers-reduced-motion:no-preference){.node{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>nfl-live-feeds, mapped</h1>
+  <p class="lede">A Bluesky feed for each of the 32 NFL teams: posts about the team from fans, writers and the team itself, opening up to the whole conversation on game days. The same engine as the NBA feeds, run separately on the same Raspberry Pi. This map shows how it works in depth; the HowardDB map shows where it fits in the portfolio.</p>
+  <div class="traj">
+   <div class="now"><h3>Working now</h3><ul id="t-now"></ul></div>
+   <div class="next"><h3>Being built next</h3><ul id="t-next"></ul></div>
+   <div class="later"><h3>Later</h3><ul id="t-later"></ul></div>
+  </div>
+  <nav role="tablist" aria-label="Views">
+   <button role="tab" id="tab-path" aria-selected="true" aria-controls="v-path">How a post gets in</button>
+   <button role="tab" id="tab-map" aria-selected="false" aria-controls="v-map">System map</button>
+   <button role="tab" id="tab-prog" aria-selected="false" aria-controls="v-prog">Progress</button>
+   <button role="tab" id="tab-hist" aria-selected="false" aria-controls="v-hist">History</button>
+  </nav>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap">
+  <div class="layout" id="layout">
+   <div>
+    <section id="v-path" role="tabpanel" aria-labelledby="tab-path">
+     <h2>A stranger's post needs 5 points; a known account's, 3</h2>
+     <p class="intro">Every post on Bluesky passes the same eight checks, in order. Pick a Lions post, who wrote it and when, and watch where it gets through or stops. The points are what the real scorer gives these posts.</p>
+     <div class="try">
+      <div class="card">
+       <h3>1 · Pick a post</h3>
+       <div class="posts" id="posts"></div>
+       <div class="sel">
+        <label for="who">2 · Who wrote it<select id="who">
+         <option value="none">Someone new (no tier)</option>
+         <option value="regular">A regular for that team</option>
+         <option value="gameday">A gameday account</option>
+         <option value="writer">A beat writer or the team</option>
+        </select></label>
+        <label for="when">3 · When<select id="when">
+         <option value="game">Sunday, during the game</option>
+         <option value="day">Sunday morning, before kickoff</option>
+         <option value="off">Tuesday, no game</option>
+        </select></label>
+       </div>
+      </div>
+      <div class="card" aria-live="polite">
+       <div class="bubble" id="bubble"></div>
+       <div class="pts" id="pts"></div>
+       <div class="verdict" id="verdict"></div>
+       <p id="vwhy" style="color:var(--mute);font-size:15px"></p>
+       <ol class="ladder" id="ladder"></ol>
+      </div>
+     </div>
+     <div class="scale" id="scale"></div>
+     <h3 style="margin-top:26px">The eight checks, in more detail</h3>
+     <p class="intro" style="margin-bottom:0">The same for all 32 teams. Each team's own words live in its rules file; this map keeps to how the checks work.</p>
+     <div class="steps" id="steps"></div>
+    </section>
+    <section id="v-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+     <p class="intro">Posts move left to right. Tap any box to see what it is, why it's built that way and what's next for it.</p>
+     <div class="legend"><span><i class="sw"></i>Running</span><span><i class="sw building"></i>Built, not running yet</span><span><i class="sw planned"></i>Planned</span></div>
+     <div class="sys">
+      <div class="col"><h3>Coming in (free, public)</h3><div id="m-src" class="col"></div></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="zone">
+       <h3>On the Raspberry Pi, beside the NBA feeds</h3>
+       <div class="flow" id="m-flow"></div>
+       <div class="under" id="m-under"></div>
+       <p>Its own user, folders, database, services and port. Nothing is shared with the NBA feeds except the stream they both read.</p>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="col"><h3>Going out</h3><div id="m-out" class="col"></div></div>
+     </div>
+     <h3 style="font-size:13px;font-weight:500;color:var(--mute);margin-top:18px">Machines and the repo</h3>
+     <div class="machines" id="m-mach"></div>
+    </section>
+    <section id="v-prog" role="tabpanel" aria-labelledby="tab-prog" hidden>
+     <p class="intro">From a copy of the NBA engine to 32 live feeds, aiming for wild card weekend in early January. Tap a step for what it takes and when it counts as done.</p>
+     <div class="legend" id="p-legend"></div>
+     <div class="tw"><table><thead><tr><th>Step</th><th>Where it stands</th><th>Done when</th></tr></thead><tbody id="p-body"></tbody></table></div>
+     <h3 style="margin-top:22px">Ground rules</h3>
+     <div class="rules" id="rules"></div>
+    </section>
+    <section id="v-hist" role="tabpanel" aria-labelledby="tab-hist" hidden>
+     <p class="intro">How it got here, in milestones. The reasons behind each choice are in the README's "NFL decisions".</p>
+     <div class="legend"><span><i class="st" style="border-color:var(--nfl);border-radius:50%"></i>NFL feeds</span><span><i class="st" style="border-radius:50%"></i>NBA feeds, for context</span></div>
+     <ol class="tl" id="tl"></ol>
+     <div class="ahead"><h3>Coming up</h3><ul id="ahead"></ul></div>
+    </section>
+   </div>
+   <aside id="drawer" aria-live="polite"></aside>
+  </div>
+ </div>
+</main>
+<footer class="band"><div class="wrap">Lives in the nfl-live-feeds repo at <code>guides/nfl-live-feeds-map.html</code>; update it when something is built. Machine names, the tailnet and accounts are placeholders. As of 20 Dec 2026.</div></footer>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const stName={live:'Running',building:'Built, not running yet',planned:'Planned'};
+
+// trajectory
+const traj={
+ now:['32 team feeds built and tested, in their own repo','The listener starting on the Pi, saving posts ahead of launch','The owner reviewing each choice, the Lions first'],
+ next:['Settle the 32 feed names and the team words','Its own public address for the feed server','Publish all 32 before wild card weekend'],
+ later:['The model check, after the NBA trial review on 29 Dec','Tune game windows and everyday names from real Sundays','One feeds repo for both leagues; posts into HowardDB']};
+for(const k in traj)$('t-'+k).innerHTML=traj[k].map(t=>`<li>${esc(t)}</li>`).join('');
+
+// ---------- how a post gets in ----------
+// Points and holds come from feed/scoring.py on these exact texts (20 Dec 2026).
+// [text, team, points, [[phrase, points]], held, nearMiss]
+const EX=[
+ ['Detroit Lions win! Goff to LaPorta for the go-ahead touchdown','DET',13,[['detroit lions',5],['goff',3],['laporta',3],['win',1],['touchdown',1]],null,0],
+ ['Goff was sharp tonight','DET',3,[['goff',3]],null,0],
+ ['Lions fans, how we feeling?','DET',2,[['lions',1],['fans',1]],'weak',1],
+ ['Minnesota Vikings defense showing up tonight','MIN',6,[['minnesota vikings',5],['defense',1]],null,0],
+ ['Jared Goff, Patrick Mahomes, Josh Allen, Joe Burrow all threw 3 TDs today','DET',2,[['jared goff',5],['tds',1]],'crowded',0],
+ ['Detroit Lions hoodie, $39.99, free shipping','DET',2,[['detroit lions',5]],'selling',0],
+ ['Saw the lions at the zoo today, so sleepy','DET',1,[['lions',1]],'weak',0],
+ ['New story: what went wrong on the final drive','',0,[],null,0]];
+const exNote=['A full team name and two players','One rare last name','An everyday team name and a fan word','The other team, on game day','Four teams\' players in one list','Selling something','Lions, not the Lions','A writer\'s link, no names at all'];
+const holdWhy={weak:'Held as weak: only an everyday name and a game word, nothing that surely means the team.',crowded:'Held as crowded: the post is about other teams at least as much, so it belongs to none of them.',selling:'Held as selling: a price and shop words. Ads never count, however many team words they have.'};
+const teamName={DET:'Lions',MIN:'Vikings'};
+let cur=0;
+$('posts').innerHTML=EX.map((e,i)=>`<button data-ex="${i}" aria-pressed="${i===0}">${esc(e[0])}<small>${esc(exNote[i])}</small></button>`).join('');
+
+function hilite(text,phr){
+ let out=esc(text);
+ for(const[p]of[...phr].sort((a,b)=>b[0].length-a[0].length)){
+  const re=new RegExp('(^|[^\\w#])('+esc(p).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\w])','i');
+  out=out.replace(re,(m,a,b)=>`${a}<mark>${b}</mark>`);}
+ return out}
+
+function run(){
+ const e=EX[cur],who=$('who').value,when=$('when').value;
+ const[text,team,pts,phr,held,near]=e;
+ const opp=team==='MIN',tn=team?teamName[team]:'any team';
+ const writer=who==='writer',tier=who!=='none';
+ const S=[]; let stop=null;
+ const add=(t,d,s)=>S.push([t,d,s||'ok']);
+ add('On the stream','Seen on Jetstream within a second or two of posting.');
+ add('First checks','English or untagged, a new post (edits are ignored), not deleted.');
+ if(!team){
+  add('Points','No team words at all: 0 for every team.',writer?'ok':'stop');
+  if(!writer){stop='No points for any team, so it is dropped.';}
+ }else add('Points',`${pts} raw points for the ${tn}: ${phr.map(p=>p[0]+' '+p[1]).join(', ')}.`);
+ if(!stop&&team){
+  if(held){add('Holds',holdWhy[held],writer?'ok':'stop');if(!writer)stop=holdWhy[held].split(':')[0]+', so it scores 2 or less'+(near?' and goes to near misses for tuning, not the feed.':' and is dropped.');}
+  else add('Holds','Not an ad, not weak, not crowded.');
+ } else if(!stop) add('Holds','Skipped: there is nothing to hold.','skip');
+ const score=held?Math.min(pts,2):pts;
+ if(!stop){
+  if(writer)add('Saved',`Saved whatever it scores: writers' and team accounts' posts are always kept.`);
+  else if(score>=3)add('Saved',`Saved for the ${tn} with ${score} points (3 is the line to be saved).`);
+  else{add('Saved',`${score} points is under 3.`,'stop');stop=`Under 3 points for any team, so it is dropped.`;}
+ }
+ let shown=false,why='';
+ if(!stop){
+  const whoTxt={none:'someone new',regular:`a ${tn} regular`,gameday:`a ${tn} gameday account`,writer:`a ${tn} writer`}[who];
+  let ok;
+  if(writer){ok=true;why='A writer or team account is in every day.';}
+  else if(who==='gameday'&&when!=='off'&&!opp){ok=true;why='A gameday account is in all of its team\'s game day, 8am to midnight.';}
+  else if(score>=5){ok=true;why='5 points gets in from anyone.';}
+  else if(tier&&score>=3){ok=true;why='3 points is enough from an account with a tier.';}
+  else{ok=false;why=`${score} points from ${whoTxt} needs 5, or 3 from an account with a tier.`;}
+  add('Who wrote it',ok?why:why,ok?'ok':'stop');
+  if(!ok)stop=`Saved, but not shown: ${why}`;
+ }
+ if(!stop){
+  if(opp){
+   if(when==='game')add('When','Game time: the Vikings are the Lions\' opponent, so their posts join the Lions feed from an hour before kickoff for 6 hours.');
+   else{add('When',when==='day'?'The opponent only joins during game time, not all day.':'No game today, so the opponent stays in its own feed.','stop');stop=`In the Vikings feed, but not the Lions feed: the other team only joins at game time.`;}
+  }else add('When',when==='off'?'No game today: the everyday rules apply.':'Game day: the feed is also open to its gameday accounts'+(when==='game'?' and the opponent.':'.'));
+ }
+ if(!stop)add('Served','Bluesky asks the feed server for the Lions feed; this post\'s address is in the answer, newest first.');
+ // ladder: fill the rest as skipped
+ const names=['On the stream','First checks','Points','Holds','Saved','Who wrote it','When','Served'];
+ const got=Object.fromEntries(S.map(s=>[s[0],s]));
+ $('ladder').innerHTML=names.map((n,i)=>{const s=got[n];const st=s?s[2]:'skip';return `<li class="${st==='ok'?'':st}"><span class="k">${i+1}</span><div><b>${esc(n)}${st==='stop'?' · stops here':''}</b><span>${s?esc(s[1]):'Not reached.'}</span></div></li>`}).join('');
+ $('bubble').innerHTML=`<small>${esc({none:'Someone new',regular:'A regular',gameday:'A gameday account',writer:'A beat writer'}[who])} · ${esc({game:'Sunday, during the game',day:'Sunday morning',off:'Tuesday'}[when])}</small>${hilite(text,phr)}`;
+ $('pts').innerHTML=team?phr.map(p=>`<i>${esc(p[0])} <b>${p[1]}</b></i>`).join('')+`<i>${esc(teamName[team])} total <b>${held?'held at '+score:score}</b></i>`:'<i>no team words <b>0</b></i>';
+ const v=$('verdict');v.className='verdict '+(stop?'out':'in');v.textContent=stop?'Not in the Lions feed':'In the Lions feed';
+ $('vwhy').textContent=stop||why||'';
+ document.querySelectorAll('[data-ex]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ex===cur));
+}
+$('posts').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(b){cur=+b.dataset.ex;run()}});
+$('who').addEventListener('change',run);$('when').addEventListener('change',run);
+
+$('scale').innerHTML=[['5','From anyone','A full player name, the team\'s full name, a team hashtag, the head coach: about the team for sure.'],['3','From a known account','Accounts with a tier for the team (regulars and up). 3 is also the line to be saved at all.'],['Any','Writers and the team','Always in. Gameday accounts all game day; gametime accounts during the game.'],['0','Held','Ads, weak posts (only everyday words) and crowded posts (every team at once).']].map(([b,h,p])=>`<div><b>${esc(b)}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+
+// the eight checks, topic level: [title, one-liner, [what], why]
+const STEPS=[
+ ['1 · On the stream','Every new public post, live',['Jetstream sends every new post, edit and delete on Bluesky as it happens. The listener asks only for posts.','It saves how far it has read about once a minute; after a restart it picks up 5 seconds early and skips posts it already has.'],'A broadcast, so the NFL and NBA listeners each read it without touching each other.'],
+ ['2 · First checks','Language, edits and deletes',['English or untagged posts are scored; other languages are skipped.','Edits are ignored: a post keeps its first text.','If the author deletes a saved post, its text is removed and it is marked deleted, so the feed drops it.'],'Respecting deletes matters more than catching edits.'],
+ ['3 · Points for every team','One pass, all 32 teams at once',['The post\'s text, its link card and image descriptions are scored together, links stripped first.','Whole words only, any capitals, accents ignored, an \'s allowed, each phrase once. "Detroit Lions" counts 5, not 5 plus 1 for "Lions".','Categories, the same for every team: full player names and team names, team hashtags and the head coach are 5; names that only mean the team are 4; rare last names 3; likely short names 2; everyday names, cities, stadiums 1.','Game words (touchdown, sack, red zone, win, fans) add 1, but only for a team the post already has a point for.'],'Most NFL team names are everyday words (Lions, Bears, Giants), so a single word rarely decides a post.'],
+ ['4 · Holds','Ads, weak and crowded posts held below 3',['Selling: shop words with a price, or a price with cents. Never counts, whatever else it says.','Weak: nothing worth 2 or more, only everyday names and game words.','Crowded: the post is about other teams at least as much (a list of every score, fantasy rankings).'],'Points alone let in scoreboards and shops; holds keep a feed about one team.'],
+ ['5 · Saved','3 points for any team, or a writer',['Posts reaching 3 for any team are saved with each team\'s score and the phrases that matched.','Writers\' and team accounts\' posts are saved whatever they score, marked so it\'s clear later how many would have got in anyway.','Posts one point short with one of the team\'s own words go to a near-misses table for tuning; the feeds never read it.'],'Saving at 3 and deciding at serve time means a new tier counts at once, on posts already saved.'],
+ ['6 · Who wrote it','Tiers lower the bar',['Every Tuesday a job reads each candidate\'s last 30 days and sorts them per team by the share of posts about the team: writer 50%, gameday 25%, gametime 10%, regular 3%.','Any tier for a team means 3 points is enough for that team\'s feed; everyone else needs 5.','Accounts move up the week they earn it and down after two weeks below; quiet accounts keep their tier for 90 days.'],'A team\'s regulars rarely write the full name; strangers need to.'],
+ ['7 · When','Game days open the feed up',['Gameday: 8am to midnight in the team\'s own time zone. Gameday accounts are in the whole time.','Gametime: from an hour before kickoff for 6 hours. Gametime accounts are in, and so are the opponent\'s posts and accounts.','Replies get in only when the thread\'s first post is in the same team\'s feed.'],'A game is about both teams; the other side\'s fans make it feel live.'],
+ ['8 · Served','Bluesky asks, the Pi answers with addresses',['The Bluesky app\'s servers ask the feed server for a team\'s feed; it answers with post addresses, newest first.','Bluesky fills in the text, images and likes, so a small Pi can serve both leagues.','Readers\' show more and show less taps are kept for tuning.','Later: a small model labels posts, and the feed can go by its label instead of points.'],'The feed server and the listener are separate programs, so a restart of one never blanks a feed.']];
+$('steps').innerHTML=STEPS.map(([t,o,w,y])=>`<details><summary><b>${esc(t)}</b><small>${esc(o)}</small></summary><div class="dl"><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Why this way</h4><p>${esc(y)}</p></div></details>`).join('');
+
+// ---------- system map ----------
+// [id, title, status, one-liner, [what], why, next, links]
+const P=[
+ ['jet','Jetstream','live','Every new Bluesky post, live',['Bluesky\'s public stream of posts, edits and deletes, as JSON over a websocket.','The NFL listener has its own connection and its own place in the stream.'],'Free, public and complete: no login needed to read it.','A shared connection for both leagues, if a third comes.',['listener']],
+ ['api','Bluesky public API','live','Profiles, posts, follows',['Read weekly by the tier job: each candidate\'s last 30 days of posts, and who the top accounts follow.','No login needed.'],'Tiers are earned from what an account actually posts.','',['tiers']],
+ ['espn','ESPN public data','live','Schedules, kickoffs, rosters',['The NFL scoreboard, yesterday to a week ahead: regular season and playoffs.','All 32 rosters, active and injured reserve, no practice squad.','The last good data is kept if a fetch fails.'],'Free and quick to update when a game is flexed.','',['games']],
+ ['model','Model on the mini PC','planned','Labels posts, later',['The same small model the NBA feeds use in their trial, on the mini PC over the private network.','Labels each post shown in a feed: about the team, shared, passing mention, roundup, ad or other.'],'Points catch most posts; a model catches the rest of the meaning. Off for the NFL until the NBA trial review on 29 Dec.','Turn on after the review, and watch how far behind it falls.',['checker']],
+ ['listener','Listener','building','Reads the stream all day',['A service that reads Jetstream and passes each post through the checks.','Started on the Pi on 20 Dec, to save posts for a few days before launch.'],'Starting early gives the tier job real posts to learn from.','Confirm it\'s running, then check it through a Sunday.',['jet','scoring','db']],
+ ['scoring','Scoring','building','Points for all 32 teams',['Each team\'s words are in its own rules file, generated from ESPN data and readable as a diff.','Holds for ads, weak and crowded posts.','About 0.03 ms a post for all 32 teams.'],'Rules in files, not code, so a change to a team\'s words is easy to review.','The owner\'s review of the team files, the Lions first.',['listener','db']],
+ ['db','Database','building','One SQLite file',['Saved posts, each team\'s score and matched phrases, accounts and tiers, games and their windows, near misses.','The same 13 tables as the NBA feeds, so HowardDB can read both the same way.'],'One small file on the Pi; deletes are respected by removing the text.','',['listener','server','howarddb']],
+ ['server','Feed server','building','Answers Bluesky',['Answers Bluesky with each team\'s feed, deciding at that moment who is in: points, tiers and game windows.','Port 3001, beside the NBA server on 3000.'],'Deciding when served means tier changes apply at once to posts already saved.','Start once the public address is settled.',['db','funnel','bsky']],
+ ['funnel','Public address','planned','Its own hostname',['Bluesky finds a feed server by a bare hostname, and the NBA feeds already use the Pi\'s one.','Proposed: a second Tailscale name on the Pi, nfl-feeds.<tailnet>.ts.net, published through Funnel to port 3001.'],'Keeps the two leagues fully separate on one Pi.','The owner\'s call, then a test from outside.',['server','tailnet']],
+ ['games','Games job','building','6am and noon Eastern',['Reads ESPN: today\'s games and each team\'s gameday and gametime windows, in the team\'s own time zone.','Refreshes the rosters daily, so trades count the next day.'],'Two runs a day catch flexed games and late roster moves.','',['espn','db']],
+ ['tiers','Tier job','building','Tuesdays 4:30am Eastern',['Re-sorts up to 3,000 accounts a week into writer, gameday, gametime and regular for each team.','Seeds, pins and blocks live in a private local file, never in the repo.'],'Tuesday, so each run sees a whole football week through Monday night.','First run once the listener has saved a Sunday.',['api','db']],
+ ['checker','Model check','planned','Optional, after 29 Dec',['Sends each post the feed would show to the model and stores its label.','Feeds can then go by the label instead of points.'],'Built and tested; waits for the NBA trial\'s results.','',['model','db']],
+ ['bsky','Bluesky app servers','planned','Ask for the feed',['Ask the feed server for a team\'s posts, then fill in text, images and likes.','32 feed records on the owner\'s account, beside the NBA\'s 30.'],'Bluesky does the heavy work; the Pi only returns addresses.','Publish the Lions first, then the rest.',['server','readers']],
+ ['readers','Readers','planned','Anyone, in any Bluesky app',['Pin a team\'s feed and scroll; show more and show less taps come back for tuning.'],'','Wild card weekend.',['bsky']],
+ ['howarddb','Into HowardDB','planned','Saved posts become data',['HowardDB copies the tables read-only into its bluesky domain, beside the NBA feeds.','Team codes overlap between leagues, so the league is part of the key.'],'Kept identical to the NBA tables so one ingest reads both.','After the NBA feed tables.',['db']],
+ ['pi','Raspberry Pi','live','Hosts both leagues',['Runs the NBA feeds now and the NFL listener from 20 Dec.','Each league has its own system user, folders and services.'],'A small separate box keeps the public feeds apart from the data platform.','',['listener','server']],
+ ['minipc','Mini PC','live','The model, shared',['Runs Ollama for the model check, answering only the Pi.','Also HowardDB\'s server.'],'One model for both leagues, once both are on.','',['model']],
+ ['repo','The repo','live','Code, never data',['feed/ for the engine, rules/ for every team\'s words, tools/ for rebuilding rules and publishing, deploy/ for the services, tests/ (138 tests).','README decisions record every choice and why.'],'If it isn\'t in the repo it doesn\'t exist. No personal data or account names, ever; a scan checks every commit.','Merge the review branch once the decisions are settled.',['scoring']],
+ ['tailnet','Private network','live','Tailscale, everywhere',['Every machine on one private network; the Pi is reached by SSH from anywhere.','Only the feed servers are exposed, through Funnel.'],'Access from anywhere without opening the home router.','',['pi','funnel']]];
+const byId=Object.fromEntries(P.map(p=>[p[0],p]));
+const node=id=>{const p=byId[id];return `<button class="node ${p[2]}" data-id="${p[0]}" aria-label="${esc(p[1])}, ${stName[p[2]]}. Show details"><b>${esc(p[1])}</b><small>${esc(p[3])}</small></button>`};
+const fill=(el,ids)=>$(el).innerHTML=ids.map(node).join('');
+fill('m-src',['jet','api','espn','model']);
+fill('m-flow',['listener','scoring','db','server','funnel']);
+fill('m-under',['games','tiers','checker']);
+fill('m-out',['bsky','readers','howarddb']);
+fill('m-mach',['pi','minipc','repo','tailnet']);
+const detail=p=>`<span class="pill ${p[2]}">${stName[p[2]]}</span><div class="dl"><h4>What it is</h4><ul>${p[4].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${p[5]?`<h4>Why this way</h4><p>${esc(p[5])}</p>`:''}${p[6]?`<h4>Next</h4><p>${esc(p[6])}</p>`:''}${p[7].length?`<h4>Connected to</h4><div class="links">${p[7].map(i=>`<button data-id="${i}">${esc(byId[i][1])}</button>`).join('')}</div>`:''}</div>`;
+const layout=$('layout'),drawer=$('drawer');
+function open(id){const p=byId[id];if(!p)return;
+ drawer.innerHTML=`<button class="x" aria-label="Close details">×</button><h2>${esc(p[1])}</h2><p style="color:var(--mute);margin-bottom:8px">${esc(p[3])}</p>${detail(p)}`;
+ layout.classList.add('open');document.querySelectorAll('.node').forEach(n=>n.setAttribute('aria-current',n.dataset.id===id));
+ drawer.scrollTop=0;drawer.querySelector('.x').focus()}
+function close(){layout.classList.remove('open');document.querySelectorAll('.node').forEach(n=>n.removeAttribute('aria-current'))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){open(b.dataset.id);return}
+ if(e.target.closest('.x'))close();const ph=e.target.closest('[data-ph]');if(ph)openPhase(+ph.dataset.ph)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+// ---------- progress ----------
+const stLabel={done:'Done',now:'In progress',next:'Next up',planned:'Planned'};
+// [name, status, note, done when, [what]]
+const phases=[
+ ['1 · The engine','done','138 tests pass','The NBA engine runs for 32 NFL teams in its own repo.',['Listener, scoring, database, games, tiers, feed server and model check copied and changed for football.','ESPN\'s NFL games and rosters, each team\'s time zone, NFL game words.']],
+ ['2 · Review the choices','now','Lions overrides in; names next','The owner has accepted or changed every proposed choice and merged the branch.',['Feed names (permanent once published), team words, player names, game windows, the tier day.','First change: Goff, Gibbs and St. Brown count as rare last names.']],
+ ['3 · Public address','next','Owner\'s call','The NFL feed server answers from outside on its own hostname.',['Proposed: a second Tailscale name on the Pi. Alternatives: one server for both leagues, or the mini PC.']],
+ ['4 · Listener on the Pi','now','Started 20 Dec, being confirmed','It saves posts through a Sunday and survives a restart, with the NBA feeds untouched.',['One setup script: system user, folders, services, timers.','Then the feed server, once the address is settled.']],
+ ['5 · Publish','planned','Before wild card weekend','All 32 feeds show in the Bluesky app.',['Dry run, then the Lions alone, check in the app, then the other 31. Then revoke the app password.']],
+ ['6 · Tune','planned','After the first Sundays','Each team\'s feed reads as about that team on a game day.',['Game window length, everyday names (Lions, Bears, Giants), the model check after 29 Dec, scoring changes copied from the NBA feeds.']]];
+$('p-legend').innerHTML=Object.keys(stLabel).map(s=>`<span><i class="st ${s}"></i>${stLabel[s]}</span>`).join('');
+$('p-body').innerHTML=phases.map((p,i)=>`<tr><th><button data-ph="${i}">${esc(p[0])}</button></th><td><i class="st ${p[1]}"></i>${stLabel[p[1]]}<small>${esc(p[2])}</small></td><td>${esc(p[3])}</td></tr>`).join('');
+function openPhase(i){const p=phases[i];
+ drawer.innerHTML=`<button class="x" aria-label="Close details">×</button><h2>${esc(p[0])}</h2><span class="pill ${p[1]==='done'?'live':p[1]==='planned'?'planned':'building'}">${stLabel[p[1]]}</span><div class="dl"><h4>What it takes</h4><ul>${p[4].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Done when</h4><p>${esc(p[3])}</p></div>`;
+ layout.classList.add('open');drawer.scrollTop=0;drawer.querySelector('.x').focus()}
+const rules=[['The NBA feeds stay as they are.','Separate repo, listener, database, server and user.'],['NBA decisions carry over.','Unless football gives a reason, so both leagues behave alike.'],['No personal data in the repo.','No names, hosts, addresses or account handles; a scan runs on every commit.'],['Every choice in the README.','Nothing depends on remembering a chat.'],['Python and plain SQL.','So every step can be reviewed.'],['Code on a review branch.','The owner merges.']];
+$('rules').innerHTML=rules.map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
+
+// ---------- history ----------
+const H=[
+ ['16 Dec','The NBA feeds begin','A Bluesky feed for one NBA team, in its own repo.',1],
+ ['19 Dec','30 NBA feeds go live','Served from the Pi; the engine this project copies.',1],
+ ['20 Dec','NFL feeds built','The engine set up for all 32 NFL teams in its own repo, every choice written up for review.'],
+ ['20 Dec','Listener started on the Pi','One setup script, run from a phone, to start saving posts ahead of launch.'],
+ ['20 Dec','First review change','Goff, Gibbs and St. Brown count as rare last names; this map redrawn to match the HowardDB map.']];
+$('tl').innerHTML=H.map(([d,t,x,n])=>`<li class="${n?'nba':''}"><time>${esc(d)}</time><div><b>${esc(t)}</b><span>${esc(x)}</span></div></li>`).join('');
+$('ahead').innerHTML=['Settle the feed names and team words','Choose the public address','Publish all 32 before wild card weekend','Model check after the NBA review on 29 Dec'].map(t=>`<li>${esc(t)}</li>`).join('');
+
+// ---------- tabs ----------
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(t){tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);$(b.getAttribute('aria-controls')).hidden=!on});close();history.replaceState(null,'','#'+t.id.slice(4))}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b)));
+document.querySelector('nav').addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n)}});
+const h=location.hash.slice(1);const start=tabs.find(b=>b.id==='tab-'+h);if(start)show(start);
+addEventListener('hashchange',()=>{const t=tabs.find(b=>b.id==='tab-'+location.hash.slice(1));if(t)show(t)});
+run();
+}
+</script>
+</body>
+</html>
