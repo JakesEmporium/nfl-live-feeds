@@ -88,7 +88,9 @@ Calls worth a look:
 - **Full names: 5**, for everyone on the roster.
 - **Last names: 3 if rare and on one team only** (judged by word frequency, at least 4
   letters), else nothing. 656 of 2,144 last names score 3 (Mahomes, Kelce, LaPorta); the
-  rest (Goff, Gibbs, Williams, Brown) count for nothing alone.
+  rest (Williams, Brown, Hutchinson) count for nothing alone. Where the frequency test
+  misses a star, `LAST_NAME_CALLS` in `tools/build_rules.py` overrides it: Goff, Gibbs and
+  St. Brown are 3 (accepted 2026-12-20 as a first pass, to tune later).
 - **No first names.** NFL rosters are about three times the NBA's, so first names collide
   everywhere.
 - **No practice squad.** ESPN lists it, but it's another 500+ names rarely talked about.

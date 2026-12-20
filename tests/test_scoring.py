@@ -60,7 +60,11 @@ def test_players_full_names_and_rare_last_names():
     assert det("Jahmyr Gibbs")[0] == 5
     assert score("Patrick Mahomes")["KC"].points == 5
     assert score("Mahomes")["KC"].points == 3              # rare: means the player
-    assert score("Gibbs") == {}                            # common: nothing on its own
+    assert score("Williams") == {}                         # common: nothing on its own
+    assert score("Hutchinson") == {}                       # two teams have one
+    assert score("Gibbs")["DET"].points == 3               # LAST_NAME_CALLS override
+    assert score("Goff")["DET"].points == 3
+    assert score("St. Brown")["DET"].points == 3
     assert score("Jared") == {}                            # no first names
 
 

@@ -55,7 +55,12 @@ HAND_TEAMS: set[str] = set()
 UNIQUE_BELOW = 2.5        # a last name rarer than this means the player (3 points)
 
 # Where the number gets it wrong. 3 = means the player, 0 = too common elsewhere.
-LAST_NAME_CALLS: dict[str, int] = {}
+LAST_NAME_CALLS: dict[str, int] = {
+    # Lions stars the frequency test misses (first pass, 2026-12-20; to tune later)
+    "goff": 3,        # 2.97, just over the cutoff; the only Goff in the NFL
+    "gibbs": 3,       # 3.65; the only Gibbs in the NFL
+    "st. brown": 3,   # read as a common phrase; only Amon-Ra St. Brown
+}
 
 # Per team, Claude's calls (to review; README, "NFL decisions").
 #   city: 1 point each (none for Los Angeles / New York, which two teams share)

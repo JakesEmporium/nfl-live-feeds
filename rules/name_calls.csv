@@ -771,7 +771,7 @@ DET,Ahmed Hassanein,last name,hassanein,3,rare (1.33)
 DET,Aidan Hutchinson,last name,hutchinson,0,shared with another player or coach
 DET,Alim McNeill,last name,mcneill,0,common (2.81)
 DET,Amen Ogbongbemiga,last name,ogbongbemiga,3,rare (0.00)
-DET,Amon-Ra St. Brown,last name,st. brown,0,common (4.79)
+DET,Amon-Ra St. Brown,last name,st. brown,3,override
 DET,Andre Cisco,last name,cisco,0,common (3.49)
 DET,Avonte Maddox,last name,maddox,0,common (3.06)
 DET,Ben Bartch,last name,bartch,3,rare (0.00)
@@ -813,10 +813,10 @@ DET,Jabari Small,last name,small,0,common (5.51)
 DET,Jack Campbell,last name,campbell,0,shared with another player or coach
 DET,Jack Fox,last name,fox,0,too short
 DET,Jacob Saylors,last name,saylors,3,rare (0.00)
-DET,Jahmyr Gibbs,last name,gibbs,0,common (3.65)
+DET,Jahmyr Gibbs,last name,gibbs,3,override
 DET,Jake Bates,last name,bates,0,shared with another player or coach
 DET,Jameson Williams,last name,williams,0,shared with another player or coach
-DET,Jared Goff,last name,goff,0,common (2.97)
+DET,Jared Goff,last name,goff,3,override
 DET,Jimmy Morrissey,last name,morrissey,0,common (3.06)
 DET,Jimmy Rolder,last name,rolder,3,rare (0.00)
 DET,Joe Bachie,last name,bachie,3,rare (0.00)
