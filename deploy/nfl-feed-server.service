@@ -1,0 +1,30 @@
+[Unit]
+Description=NFL live feeds: feed server (127.0.0.1 only)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=nflfeed
+Group=nflfeed
+WorkingDirectory=/opt/nfl-live-feeds
+# Database in /var/lib/nfl-live-feeds (systemd creates it, owned by nflfeed).
+StateDirectory=nfl-live-feeds
+Environment=FEED_DB=/var/lib/nfl-live-feeds/feed.sqlite
+Environment=FEED_SETTINGS=/etc/nfl-live-feeds/feed.env
+# Readers' show more / show less taps (the server's only writes).
+Environment=FEED_FEEDBACK_DB=/var/lib/nfl-live-feeds/feedback.sqlite
+Environment=FEED_ACCOUNTS=/etc/nfl-live-feeds/accounts.local.toml
+# Hardening: read-only system and home folders, no privilege changes.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# The server reads FEED_SETTINGS itself and won't start without FEED_HOSTNAME and
+# FEED_PUBLISHER_DID there. No EnvironmentFile=: it would override the FEED_DB above.
+ExecStart=/opt/nfl-live-feeds/.venv/bin/python -m feed.server
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

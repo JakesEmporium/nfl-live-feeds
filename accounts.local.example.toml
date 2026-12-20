@@ -1,0 +1,31 @@
+# Example only. Copy to accounts.local.toml (git ignores it) and use real handles there:
+#
+#   cp accounts.local.example.toml accounts.local.toml
+#
+# Real account names never go in the repo; keep them in accounts.local.toml.
+
+# Never auto-in for any team, whatever the numbers say (their posts can still get in on
+# words).
+block = [
+  # "someone-else.example.com",
+]
+
+# One section per team code (DET, GB, ...). All keys are optional.
+[teams.DET]
+# Starting accounts for the weekly tier job. Only needed until the feed has saved posts
+# to learn from, but harmless to keep.
+seed = [
+  "writer.example.com",
+  "creator.example.com",
+]
+# Team accounts: official ones, and unofficial copies or mirrors. Auto-in for this team
+# (the "team" tier) unless their posts are irrelevant (see feed/tiers.py).
+team = [
+  # "team-mirror.example.com",
+]
+# Never auto-in for this team only.
+block = []
+
+# Force a tier for this team, whatever the numbers say ("writer", "gameday", "gametime" or "regular").
+[teams.DET.pin]
+# "someone.example.com" = "writer"

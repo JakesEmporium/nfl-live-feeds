@@ -1,0 +1,9 @@
+# Player words set by hand, keyed by the player's name as ESPN writes it. These replace the
+# generated words for that player (rules/players.generated.toml) and follow him if he's
+# traded. The full name (5 points) is always added automatically.
+#
+# Empty to start. Nicknames and short names the owner wants go here, e.g.
+#
+#   ["Amon-Ra St. Brown"]
+#   aliases = ["Amon-Ra"]        # also matched as a full name (5)
+#   3 = ["sun god"]

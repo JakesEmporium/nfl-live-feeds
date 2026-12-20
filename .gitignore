@@ -1,0 +1,27 @@
+# Secrets: Bluesky app password and other settings
+.env
+.env.*
+
+# Local data
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Personal-info scan rules with real values (CI rebuilds it from a secret)
+.gitleaks.local.toml
+
+# Python
+.venv/
+__pycache__/
+
+# Local database (FEED_DB default)
+data/
+
+# Real account handles for the tier job (seed, pin, block)
+accounts.local.toml
+
+# Feed server settings: hostname and the owner's DID (see feed.env.example)
+feed.env
