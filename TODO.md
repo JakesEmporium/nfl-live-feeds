@@ -2,6 +2,15 @@
 
 Owner's to-do list. Not part of the feed's design (that's README.md).
 
+**On hold (2026-12-20):** everything below waits for the decision on the single feeds
+repo (README, "On hold").
+
+## Now
+
+- [ ] Stop and remove the NFL services on the Pi; keep the database as a sample.
+- [ ] Decide the single feeds repo; then decide which of this repo's two builds (`main`,
+      `nfl-framework`) it starts from, or neither.
+
 ## Before going live
 
 - [ ] Set up the second Tailscale node `nfl-feeds` on the Pi (README, "The public hostname").

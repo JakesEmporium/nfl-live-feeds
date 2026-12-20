@@ -4,7 +4,7 @@ Bluesky custom feeds (a "feed generator") for NFL chatter, one per team: posts a
 team from fans, writers and the team itself, opening up on game days to the whole
 conversation, opposing fans included. All 32 teams are scored from the start.
 
-Status: **built, not live yet** (2026-12-20). The engine, the 32 teams' word lists, the
+Status: **on hold** (2026-12-20); see "On hold" below. Previously: built, not live yet. The engine, the 32 teams' word lists, the
 games job and the Pi units are done and tested; going live needs a public hostname of its
 own (see "Hosting plan") and then the same steps as the NBA feeds' launch. Built now so
 the feeds can run through the playoffs (Wild Card weekend is mid-January, the Super Bowl
@@ -15,6 +15,28 @@ copied and set up for football, in its own repo (owner's call, 2026-12-20: the N
 scope doesn't change). **Where this file is silent, the NBA README's decisions apply**, and
 NFL decisions follow the NBA ones wherever they fit, so the two read the same way in
 howardDB. This file records what is different and why.
+
+## On hold (owner's call, 2026-12-20)
+
+**Everything here is paused and kept for reference only.** How the NFL feeds are built,
+and whether they live in this repo at all, will follow the decision on the planned single
+**feeds** repo: one engine with every league's settings. Until then:
+
+- Nothing is running: the NFL services on the Pi are stopped and removed. Tonight's sample
+  database is kept on the Pi (`/var/lib/nfl-live-feeds/`) to help set the NFL rules later.
+- Two builds exist, both unmerged into anything live and kept as reference:
+  - `main` (this branch): the first build, merged from the project thread. Lions 2 points,
+    very rare first names 3, practice squads included, kickoff in the `tipoff` column, the
+    `nfl-feeds` hostname chosen, with `deploy/tailscaled-nfl.service`.
+  - `nfl-framework`: a second build from a separate session. Lions 1 point, no first
+    names, no practice squad, a `kickoff` column, `deploy/setup_pi.sh`, and the Goff,
+    Gibbs and St. Brown last-name overrides.
+- Lessons from the first Sunday evening of listening (Lions at Vikings, 2026-12-20): rare
+  first names pulled in non-English posts about other people ("Segun"), and some full
+  names are common names ("Mike Brown", also the Bengals' owner). Worth carrying into the
+  feeds repo's NFL rules.
+
+Nothing below is current until the feeds-repo decision is made.
 
 ## How it fits together
 
