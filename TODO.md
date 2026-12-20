@@ -4,8 +4,7 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
 
 ## Before going live
 
-- [ ] Pick the public hostname (README, "The public hostname"); a second Tailscale node
-      named `nfl-feeds` on the Pi is the suggestion.
+- [ ] Set up the second Tailscale node `nfl-links` on the Pi (README, "The public hostname").
 - [ ] Review the feed names in `feed/server.py` (permanent once published).
 - [ ] Add the `GITLEAKS_LOCAL_CONFIG` secret to this repo (same contents as the NBA repo's).
 - [ ] Clone on the desktop and run `pre-commit install`.

@@ -1,0 +1,18 @@
+[Unit]
+Description=NFL live feeds: a second Tailscale node (nfl-links) for the feed server's public name
+# The Pi's own Tailscale (and nba-feeds) is untouched: this one has its own state, socket
+# and port, and runs in userspace mode, so it adds no network interface. README,
+# "The public hostname".
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+RuntimeDirectory=tailscale-nfl
+StateDirectory=tailscale-nfl
+ExecStart=/usr/sbin/tailscaled --tun=userspace-networking --state=/var/lib/tailscale-nfl/tailscaled.state --socket=/run/tailscale-nfl/tailscaled.sock --port=41642
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
