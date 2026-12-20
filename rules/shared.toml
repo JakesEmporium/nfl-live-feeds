@@ -1,0 +1,108 @@
+# Rules shared by every team. Each team's own words are in rules/teams/<CODE>.toml;
+# player words are in rules/players.toml (hand-set) and rules/players.generated.toml.
+# The same layout and points as the NBA feeds' rules (nba-live-feeds), with football words.
+#
+# A post counts for a team when its points for that team add up to `threshold` or more.
+# Matching is case-insensitive and whole-word ("Rams" doesn't match "Ramsey"), accents
+# are ignored, a trailing 's counts ("Goff's" = "Goff"), and each phrase counts once per
+# post. A shorter phrase inside a longer match doesn't count again ("Jared Goff" = 5, not
+# 5 + 3 for "Goff"). The post's text, link card title and description, and image alt text are
+# all scored together.
+#
+# Decisions and reasons are in README.md, "Matching rules".
+
+threshold = 3
+
+# What a post needs from an account with no tier for the team: more than a
+# known account. 5 is a full player name or team hashtag; 4 a clean team name, which needs
+# one more signal (the city, a player, a game word); 3 a distinctive name, which needs two;
+# 2 a shared team name ("Lions"), which needs three (other sports and languages share them). Used when the feed is served, so it
+# applies to posts already saved, and changes as accounts gain or lose tiers.
+open_threshold = 5
+
+# A player's first and last name together: enough by itself, from anyone. Full names two
+# players share, or another sport's player has, stay at 3 for each (tools/build_rules.py
+# lists any new ones when it runs). Found 2026-12-20: eight pairs within the NFL, three
+# with the NBA.
+full_name_points = 5
+shared_full_names = [
+  "devonta smith", "justin jefferson", "jaylon jones", "marcus harris", "byron young",
+  "brandon johnson", "byron murphy", "michael carter",
+  "braden smith", "jaden bradley", "jordan miller",
+]
+
+# Only this much of the link card and alt text is scored (characters): long descriptions
+# mention everybody.
+extra_text_limit = 500
+
+# Game words: 1 point each, but only toward a team the post already has a point for.
+# "touchdown halftime sack" alone is no team's post. Plain football talk, as the NBA list
+# has plain basketball talk, so a stranger's "Lions win" adds up and "lions at the zoo" doesn't.
+game_words = [
+  "touchdown", "touchdowns", "td", "tds", "interception", "interceptions", "int",
+  "pick six", "pick-six", "field goal", "fg", "sack", "sacks", "sacked", "fumble",
+  "fumbled", "punt", "kickoff", "first down", "third down", "fourth down", "3rd down",
+  "4th down", "red zone", "end zone", "endzone", "two-point", "onside", "overtime",
+  "halftime", "first half", "second half", "injury report", "questionable", "doubtful",
+  "ruled out", "inactives", "depth chart", "snap count",
+  "qb", "quarterback", "yards", "rushing", "passing", "receiving", "o-line", "secondary",
+  "offense", "defense", "defensive", "offensive",
+  "snf", "mnf", "tnf", "sunday night football", "monday night football",
+  "thursday night football",
+  "win", "wins", "won", "beat", "lost", "loss", "nfl", "#nfl", "football", "fan", "fans",
+  "playoffs", "playoff", "wild card", "super bowl", "roster", "coach", "season",
+]
+
+# Posts selling something don't count for any team. `phrases` are enough by themselves
+# (links are checked too, so "ebay.us" finds an eBay link), and so is a price with cents
+# ("$22.49"). `with_price` words need a price somewhere in the post. Matched as whole words.
+[selling]
+phrases = [
+  "#ad", "#sponsored", "paid link", "affiliate link", "#ebay", "ebay.us", "ebay.com", "etsy.com",
+  "poshmark", "mercari", "redbubble", "teepublic", "whatnot.com", "amzn.to",
+  "free shipping", "buy now", "shop now", "order now", "add to cart", "promo code",
+  "use code", "discount code", "digital download", "wall art",
+]
+with_price = [
+  "for sale", "on sale", "shop", "selling", "auction", "auctions", "in stock",
+  "retro", "sneakers", "jersey", "hoodie", "shirt", "rookie card", "panini",
+  "topps", "psa", "bgs", "obo",
+]
+
+# Account tiers, re-sorted weekly by feed/tiers.py from each account's last 30 days.
+# For each team: "share" = fraction of an account's posts scoring `threshold`+ for that
+# team; "min_posts" = at least that many such posts. Checked top to bottom; the first
+# tier an account qualifies for wins. A team's file can replace these levels with its
+# own [[tiers.level]] list (set by the owner from the calibration report).
+# Real account names never go in the repo: seeds, pins, team accounts and blocks live
+# in the gitignored accounts.local.toml (see accounts.local.example.toml).
+[tiers]
+lookback_days = 30
+demote_after_runs = 2      # weekly runs in a row below the line before moving down
+keep_quiet_days = 90       # an account with no posts keeps its tier this long
+max_accounts_per_run = 3000
+
+[[tiers.level]]
+name = "writer"            # auto-in always
+min_share = 0.50
+min_posts = 5
+
+[[tiers.level]]
+name = "gameday"           # auto-in 8am to midnight on game days
+min_share = 0.25
+min_posts = 10
+
+[[tiers.level]]
+name = "gametime"          # auto-in from 1 hour before kickoff, for 6 hours
+min_share = 0.10
+min_posts = 10
+
+# Never auto-in: its posts need `threshold` (3) where a stranger's need `open_threshold` (5).
+# With `min_focus`, only posts scoring open_threshold+ count, and this team must be at
+# least that fraction of them across all teams. Without it, accounts that post every
+# team's box scores would be regulars of every team.
+[[tiers.level]]
+name = "regular"
+min_share = 0.03
+min_posts = 5
+min_focus = 0.30
