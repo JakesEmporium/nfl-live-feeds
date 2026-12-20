@@ -1,0 +1,9 @@
+# Player words set by hand (reviewed by the owner). Keyed by the player's name as ESPN
+# writes it. An entry here replaces that player's generated entry in
+# players.generated.toml. Words follow the player: they count for whichever team has
+# him on its roster (rules/rosters.toml), and stop counting if he's on none.
+#
+# Every rostered player's full name is worth 5 automatically (without "II", "Jr."...);
+# `aliases` are other full names fans use, also 5.
+#
+# Empty for now: the generated words cover every player until the owner sets some.

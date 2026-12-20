@@ -1,0 +1,43 @@
+# Scans every push and pull request for secrets and personal data with gitleaks.
+# Same rules as the pre-commit hook (tools/pii_scan.sh). See README.md.
+name: pii-scan
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # whole history, so a leak in any commit is caught
+
+      - name: Install gitleaks (pinned, checksum verified)
+        run: |
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$tarball" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  ${tarball}" | sha256sum -c -
+          tar -xzf "$tarball" gitleaks
+          sudo mv gitleaks /usr/local/bin/gitleaks
+
+      - name: Restore the personal rules from the repository secret
+        env:
+          GITLEAKS_LOCAL_CONFIG: ${{ secrets.GITLEAKS_LOCAL_CONFIG }}
+        run: |
+          if [ -n "$GITLEAKS_LOCAL_CONFIG" ]; then
+            printf '%s\n' "$GITLEAKS_LOCAL_CONFIG" > .gitleaks.local.toml
+          else
+            echo "::warning::Secret GITLEAKS_LOCAL_CONFIG is not set, so only the generic rules run."
+          fi
+
+      - name: Scan all commits
+        run: tools/pii_scan.sh --all

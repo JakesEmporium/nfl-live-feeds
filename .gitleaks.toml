@@ -1,0 +1,95 @@
+# nfl-live-feeds secret and personal-data scan (gitleaks, https://github.com/gitleaks/gitleaks).
+#
+# This file is committed, so it holds only GENERIC rules: patterns that catch a
+# kind of personal data without naming anyone. Rules that would have to spell out
+# a real value (a surname, a hostname, a username) live in .gitleaks.local.toml,
+# which git ignores. See README.md, "Personal-info check".
+#
+# tools/pii_scan.sh picks the local file when it exists (it extends this one),
+# otherwise this file. CI rebuilds the local file from a repository secret.
+
+title = "nfl-live-feeds gitleaks config"
+
+[extend]
+# Keep gitleaks' built-in rules for API keys, tokens and private keys.
+useDefault = true
+
+[[rules]]
+id = "private-ipv4"
+description = "Private network or Tailscale IP address (home LAN, 100.64.0.0/10). Use the PI_IP placeholder."
+regex = '''\b((?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3})\b'''
+secretGroup = 1
+
+[[rules]]
+id = "tailscale-hostname"
+description = "Real Tailscale hostname (machine.tailnet.ts.net). Use the PI_HOST placeholder."
+regex = '''\b([a-z0-9-]+\.[a-z0-9-]+\.ts\.net)\b'''
+secretGroup = 1
+  [[rules.allowlists]]
+  description = "Placeholders used in docs"
+  regexes = [
+    '''^(pi|machine)\.(tailnet|example)\.ts\.net$''',
+  ]
+
+[[rules]]
+id = "personal-home-path"
+description = "Path into a real user's home folder. Use ADMIN_USER / FEED_USER placeholders or ~."
+# Placeholders are upper case (ADMIN_USER), so they do not match.
+# The captured part is the user name only: gitleaks' default allowlist skips
+# secrets that look like a whole /home/... path.
+regex = '''(?:/home/|/Users/|[A-Za-z]:\\Users\\)([a-z][a-z0-9_.-]*)'''
+secretGroup = 1
+
+[[rules]]
+id = "email-address"
+description = "Email address. Commit with the GitHub noreply address; keep real addresses out of files."
+regex = '''\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b'''
+secretGroup = 1
+  [[rules.allowlists]]
+  description = "Not personal: SSH remotes and noreply/example addresses"
+  regexes = [
+    '''^git@github\.com$''',
+    '''@users\.noreply\.github\.com$''',
+    '''@example\.(com|org|net)$''',
+    '''^noreply@''',
+  ]
+
+[[rules]]
+id = "us-phone-number"
+description = "US phone number. Keep real numbers out of files."
+regex = '''(?:^|[^\d])(\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4})(?:[^\d]|$)'''
+secretGroup = 1
+  [[rules.allowlists]]
+  description = "Fictional 555 numbers used in examples"
+  regexes = [
+    '''^\(?\d{3}\)?[ .-]555[ .-]\d{4}$''',
+  ]
+
+[[rules]]
+id = "bluesky-app-password"
+description = "Bluesky app password (xxxx-xxxx-xxxx-xxxx). Keep it in .env only."
+regex = '''\b([a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})\b'''
+secretGroup = 1
+  [[rules.allowlists]]
+  description = "Placeholder used in docs"
+  regexes = [
+    '''^xxxx-xxxx-xxxx-xxxx$''',
+  ]
+
+[[rules]]
+id = "tailscale-key"
+description = "Tailscale auth or API key"
+regex = '''\b(tskey-[a-z]+-[A-Za-z0-9-]{10,})'''
+secretGroup = 1
+
+[[rules]]
+id = "public-ipv6"
+description = "Public IPv6 address (identifies a home network or phone). Use a placeholder."
+regex = '''(?i)\b(2[0-9a-f]{3}:(?:[0-9a-f]{0,4}:){1,6}[0-9a-f]{1,4})\b'''
+secretGroup = 1
+  [[rules.allowlists]]
+  description = "Documentation range 2001:db8::/32"
+  regexes = [
+    '''(?i)^2001:0?db8:''',
+  ]
+

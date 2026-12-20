@@ -1,0 +1,21 @@
+[Unit]
+Description=NFL live feeds: today's games and rosters
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=nflfeed
+Group=nflfeed
+WorkingDirectory=/opt/nfl-live-feeds
+# Database in /var/lib/nfl-live-feeds (systemd creates it, owned by nflfeed).
+StateDirectory=nfl-live-feeds
+Environment=FEED_DB=/var/lib/nfl-live-feeds/feed.sqlite
+Environment=FEED_SETTINGS=/etc/nfl-live-feeds/feed.env
+Environment=FEED_ACCOUNTS=/etc/nfl-live-feeds/accounts.local.toml
+# Hardening: read-only system and home folders, no privilege changes.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ExecStart=/opt/nfl-live-feeds/.venv/bin/python -m feed.games

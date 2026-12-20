@@ -1,0 +1,35 @@
+# Example only. Copy to .gitleaks.local.toml (git ignores it) and put REAL values
+# in the copy:
+#
+#   cp .gitleaks.local.example.toml .gitleaks.local.toml
+#
+# Emails and phone numbers are already caught by the generic rules in .gitleaks.toml.
+# This file covers what can't be written as a pattern without leaking it: your name,
+# your address and the Pi's real name (and optionally your home public IP). tools/pii_scan.sh uses it automatically.
+#
+# For CI, paste the whole local file into the repository secret
+# GITLEAKS_LOCAL_CONFIG (Settings > Secrets and variables > Actions).
+# Update the secret whenever you change the local file.
+
+[extend]
+path = ".gitleaks.toml"
+
+[[rules]]
+id = "local-name"
+description = "Owner's first and last name"
+regex = '''(?i)\b(FirstName|LastName)\b'''
+
+[[rules]]
+id = "local-address"
+description = "Home street name and number"
+regex = '''(?i)\b(123 Street Name|Street Name)\b'''
+
+[[rules]]
+id = "local-pi-name"
+description = "The Pi's real hostname (docs use PI_HOST)"
+regex = '''(?i)\b(real_pi_name)\b'''
+
+[[rules]]
+id = "local-public-ip"
+description = "Home public IP address (optional; it can change, so update it if it does)"
+regex = '''\b(203\.0\.113\.10)\b'''

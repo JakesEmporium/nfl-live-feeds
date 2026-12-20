@@ -1,0 +1,11 @@
+# pre-commit hooks: install once per clone with `pre-commit install`.
+# See README.md, "Personal-info check".
+repos:
+  - repo: local
+    hooks:
+      - id: pii-scan
+        name: gitleaks (secrets and personal data)
+        entry: tools/pii_scan.sh --staged
+        language: system
+        pass_filenames: false
+        always_run: true

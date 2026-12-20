@@ -1,0 +1,11 @@
+[Unit]
+Description=NFL live feeds: account tiers, Tuesdays around 4am Eastern (after Monday Night Football; the NBA run is Sundays)
+
+[Timer]
+OnCalendar=Tue *-*-* 04:00:00 America/New_York
+RandomizedDelaySec=15min
+# Run at the next boot if the Pi was off at the time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
