@@ -58,6 +58,11 @@ does, so a second connection is light for the Pi. Nothing is shared at run time:
 league has its own listener, database, feed server, settings and system user, so a
 restart, crash or bad deploy on one side can't touch the other.
 
+**Reconnecting by itself.** As in the NBA listener: when the stream drops, goes silent for
+30 seconds, or is over a minute behind live and not catching up, the listener reconnects
+from 2 minutes before the last point known to be good. Added after 2026-12-22, when both
+listeners stalled while their services still looked fine.
+
 ### Sharing one Jetstream connection later
 
 The owner's idea (2026-12-20): later, one shared service holds the Jetstream connection and
