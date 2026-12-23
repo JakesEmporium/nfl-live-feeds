@@ -269,7 +269,7 @@ td.new{border-left:3px solid var(--hot)}
       <text class="s" x="416" y="286">before kickoff, 6h</text>
       <path class="ar" d="M475 200V134" marker-end="url(#sh)"/>
     </svg>
-    <figcaption>One message at a time, in this order. The cursor (how far the stream has been read) is saved about once a minute and on shutdown; after a restart the listener resumes 5 seconds early, and posts it already has are skipped.</figcaption>
+    <figcaption>One message at a time, in this order. The cursor (how far the stream has been read) is saved about once a minute and on shutdown; if the stream goes silent or falls behind, the listener reconnects by itself. It resumes 2 minutes early, and posts it already has are skipped.</figcaption>
   </figure></div>
 
   <div class="layers">
@@ -590,7 +590,7 @@ const repo=[
    ['name_calls.csv','Every generated name call and why, for review.']]],
   ['feed/','The NBA feeds\' code, with the NFL parts swapped in.',0,[
    ['scoring.py','score(text): points per team. Unchanged from the NBA feeds.'],
-   ['listener.py','Reads Jetstream, scores for all 32 teams and saves. Takes its stream from JETSTREAM_URL.'],
+   ['listener.py','Reads Jetstream, scores for all 32 teams and saves. Reconnects when the stream drops or stalls. Takes its stream from JETSTREAM_URL.'],
    ['tiers.py','The weekly job, Tuesdays.'],
    ['bsky.py','Bluesky\'s public API: profiles, recent posts, follows, starter packs.'],
    ['schema.sql','The NBA\'s thirteen tables, column for column.'],
